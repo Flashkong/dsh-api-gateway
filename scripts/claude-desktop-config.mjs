@@ -23,7 +23,14 @@ const base = flag('base', 'http://127.0.0.1:8787').replace(/\/+$/u, '')
 const key = flag('key', '123456')
 const provider = positional[0]
 
-const response = await fetch(`${base}/v1/models`, { headers: { authorization: `Bearer ${key}` } })
+// Ask for the alias form: Claude Desktop's gateway validator keeps a model id
+// only when it contains `claude`, `anthropic`, `sonnet`, `opus`, or `haiku`, and
+// refuses the document otherwise with "Doesn't look like an Anthropic model".
+// The gateway maps each alias back to the real model, so this is purely a naming
+// shim on the wire — nothing about which model runs changes.
+const response = await fetch(`${base}/v1/models?aliases=claude`, {
+  headers: { authorization: `Bearer ${key}` },
+})
 if (!response.ok) {
   console.error(`gateway answered ${response.status}; is DSH running with the plugin enabled?`)
   process.exit(1)
@@ -44,7 +51,11 @@ const titleCase = (part) => BRANDS[part.toLowerCase()]
 
 const labelFor = (row) => {
   const providerName = row.owned_by.split('-').map(titleCase).join(' ')
-  const modelName = row.id.slice(row.id.indexOf('/') + 1).split('-').map(titleCase).join(' ')
+  // The row's `id` is the alias; the readable name comes from the model part of
+  // the alias, which still carries the real model id after the `claude-gw-`
+  // marker (`claude-gw-trae--glm-5.3` → `glm-5.3`).
+  const real = row.id.replace(/^claude-gw-/u, '').replaceAll('--', '/')
+  const modelName = real.slice(real.indexOf('/') + 1).split('-').map(titleCase).join(' ')
   return `${providerName} · ${modelName}`
 }
 
