@@ -1,0 +1,10 @@
+# Register the API gateway without changing the profile's default model.
+# The gateway only reads the `llm` registry; it never registers a provider of
+# its own, so existing connector plugins keep serving their routes untouched.
+#
+# `id` deliberately stays the unscoped `dsh-api-gateway`: it is the loader entry
+# id and the settings namespace. `name` is the package resolved through the
+# profile's node_modules, so only that one carries the npm scope.
+- insert:
+    - id: dsh-api-gateway
+      name: '@flashkong/dsh-api-gateway'

@@ -1,0 +1,20 @@
+# Normalize line endings: the repository stores LF, every checkout gets the
+# platform default. Without this, a Windows clone commits CRLF and every later
+# diff shows whole-file changes.
+* text=auto eol=lf
+
+# Windows-only helpers keep their CRLF so a double-click still works.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets are never normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.tgz binary

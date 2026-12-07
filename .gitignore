@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and packaging output
+dist/
+*.tgz
+*.tar.gz
+lib/**/*.d.ts
+lib/**/*.d.ts.map
+lib/**/*.js.map
+
+# Local DSH home used for testing — contains real credentials
+.dsh-home/
+.probe/
+
+# Reference checkouts
+_ref/
+DSH-GOD/
+
+# Runtime state
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Credentials and local secrets — never commit these
+.credentials.yaml
+.npmrc
+*.auth.json
+.trae-*
+.workbuddy-*
+.qoder-*
+doubao-credentials.*
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+*~
+
+# Test scratch space
+.agents/
+tmp/
+temp/

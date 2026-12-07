@@ -1,0 +1,8 @@
+# 默认审阅者
+# 替换 OWNER 为你的 GitHub 用户名或组织名
+*       @OWNER
+
+# 安全相关改动需要更谨慎的审阅
+/SECURITY.md            @OWNER
+/lib/wire.js            @OWNER
+/scripts/install.mjs    @OWNER

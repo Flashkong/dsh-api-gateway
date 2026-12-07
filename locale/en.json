@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "API Gateway",
+    "description": "Serve every registered model provider through the Anthropic, OpenAI Chat, and Responses APIs for Claude Code, Codex, and OpenCode."
+  }
+}

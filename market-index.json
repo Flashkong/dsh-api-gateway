@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH API Gateway",
+    "zh": "DSH API 网关"
+  },
+  "description": {
+    "en": "One plugin index serving @flashkong/dsh-api-gateway.",
+    "zh": "仅提供 @flashkong/dsh-api-gateway 的插件索引。"
+  },
+  "metadata": {
+    "categories": {
+      "integration": {
+        "title": { "en": "Integration", "zh": "集成" }
+      }
+    },
+    "labels": {
+      "gateway": {
+        "title": { "en": "Gateway", "zh": "网关" }
+      },
+      "coding-agent": {
+        "title": { "en": "Coding agent", "zh": "编码代理" }
+      }
+    },
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@flashkong/dsh-api-gateway",
+      "title": {
+        "en": "API Gateway",
+        "zh": "API 网关"
+      },
+      "description": {
+        "en": "Serve every registered model provider through the Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs, so Claude Code, Codex, and OpenCode can use them.",
+        "zh": "把已注册的全部模型供应商通过 Anthropic Messages、OpenAI Chat Completions 与 OpenAI Responses 协议对外提供，供 Claude Code、Codex、OpenCode 接入。"
+      },
+      "author": "@flashkong/dsh-api-gateway",
+      "metadata": {
+        "category": "integration",
+        "keywords": [
+          "dsh-plugin",
+          "api-gateway",
+          "anthropic",
+          "openai",
+          "claude-code",
+          "codex",
+          "opencode"
+        ],
+        "labels": ["gateway", "coding-agent"],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796600000,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0-0 <0.3.0-0" }
+        }
+      ]
+    }
+  ]
+}

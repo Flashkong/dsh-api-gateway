@@ -1,0 +1,106 @@
+name: Bug 报告
+description: 报告一个缺陷
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先：
+        1. 搜索已有 Issue
+        2. 运行 `node scripts/verify.mjs` 确认不是环境问题
+
+        **请勿粘贴 API Key、完整凭据文件或含 token 的日志。**
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      description: 运行 `dsh --version` 的输出
+      placeholder: "0.2.2-rc.5"
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      description: package.json 里的 version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: connectors
+    attributes:
+      label: 相关连接器插件
+      description: 装了哪些 dsh-connect-* 插件，版本是多少
+      placeholder: "dsh-connect-trae@4.19.10, dsh-connect-workbuddy@5.38.3"
+
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: 受影响的协议
+      multiple: true
+      options:
+        - Anthropic Messages (/v1/messages)
+        - OpenAI Chat Completions (/v1/chat/completions)
+        - OpenAI Responses (/v1/responses)
+        - 模型列表 (/v1/models)
+        - 其他
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 实际行为与预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 配置 ...
+        2. 发送请求 ...
+        3. 观察到 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: verify-output
+    attributes:
+      label: 自检脚本输出
+      description: `node scripts/verify.mjs --base http://127.0.0.1:8787 --key ***` 的完整输出
+      render: shell
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 已脱敏的日志片段
+      render: shell
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索过已有 Issue，未发现重复
+          required: true
+        - label: 我已移除所有凭据、token 和敏感信息
+          required: true
+        - label: 我已阅读 DISCLAIMER.md
+          required: true

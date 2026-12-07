@@ -1,0 +1,64 @@
+{
+  "name": "@flashkong/dsh-api-gateway",
+  "displayName": "DSH API Gateway",
+  "description": "Serve every registered model provider through the Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs — model discovery, streaming, tool calls, and multi-turn conversations for Claude Code, Codex, and OpenCode.",
+  "version": "1.0.0",
+  "author": "@flashkong/dsh-api-gateway contributors",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.0-0 <0.3.0-0"
+  },
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "docs",
+    "cordis.patch.yml",
+    "scripts/verify.mjs",
+    "market-index.json",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "DISCLAIMER.md",
+    "LICENSE",
+    "scripts/prepublish.mjs",
+    "scripts/install.mjs"
+  ],
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "prepublishOnly": "node scripts/prepublish.mjs",
+    "check:release": "node scripts/prepublish.mjs --check-npm",
+    "install:profile": "node scripts/install.mjs"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "api-gateway",
+    "anthropic",
+    "openai",
+    "claude-code",
+    "codex",
+    "opencode"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": ">=3.18.4 <4.0.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.4 <5.0.0",
+    "@deepseek-ai/dsh-llm": ">=0.1.7-rc.1 <0.3.0-0"
+  }
+}

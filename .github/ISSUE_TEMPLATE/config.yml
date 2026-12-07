@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞
+    url: https://github.com/OWNER/dsh-api-gateway/security/advisories/new
+    about: 请勿公开提交安全漏洞，使用私密报告功能
+  - name: 使用问题与讨论
+    url: https://github.com/OWNER/dsh-api-gateway/discussions
+    about: 配置、接入、故障排查类问题请走讨论区

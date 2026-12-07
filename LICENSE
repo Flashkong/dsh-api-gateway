@@ -1,0 +1,91 @@
+# @flashkong/dsh-api-gateway
+
+MIT License
+
+Copyright (c) 2026 @flashkong/dsh-api-gateway contributors
+
+## 标准 MIT 条款
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 中文说明（非正式译本，仅供理解）
+
+以上为 MIT 许可证的正式英文条款，具有法律效力。以下是便于理解的中文要点，
+**不构成法律文件，如有歧义以英文原文为准**：
+
+- 你可以自由使用、复制、修改、合并、发布、分发、再许可和/或销售本软件的副本。
+- 唯一条件是：上述版权声明和本许可声明必须包含在本软件的所有副本或主要部分中。
+- 本软件按「原样」提供，不附带任何明示或暗示的担保，包括但不限于适销性、
+  特定用途适用性和非侵权的担保。
+- 作者或版权持有人不对任何索赔、损害或其他责任负责，无论是在合同诉讼、
+  侵权诉讼或其他诉讼中产生的。
+
+---
+
+## 第三方组件
+
+本插件自身不打包任何第三方代码。运行时依赖由宿主 DeepSeek Harness 提供：
+
+| 组件 | 许可证 | 说明 |
+|---|---|---|
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | MIT | 宿主运行时，提供 `llm` 服务、附件服务、Cordis 容器 |
+| [@deepseek-ai/schemastery](https://www.npmjs.com/package/@deepseek-ai/schemastery) | MIT | 配置 schema 校验器（`dependencies`） |
+| [@deepseek-ai/cordis](https://www.npmjs.com/package/@deepseek-ai/cordis) | MIT | 插件容器（`peerDependencies`，由宿主提供） |
+| [@deepseek-ai/dsh-llm](https://www.npmjs.com/package/@deepseek-ai/dsh-llm) | MIT | 模型服务接口（`peerDependencies`，由宿主提供） |
+
+本插件不包含、不分发、不修改上述组件的代码。安装本插件不会改变它们的许可条款。
+
+### 关于连接器插件
+
+本插件与以下项目**无代码关联、无分发关系**，仅通过 DSH 的公开 `llm` 服务接口交互：
+
+- [dsh-connect-trae](https://github.com/dingminhua/dsh-connect-trae) — MIT
+- [dsh-connect-workbuddy](https://github.com/dingminhua/dsh-connect-workbuddy) — MIT
+
+它们的账号管理、凭据存储、积分逻辑全部属于各自插件，本插件既不读取也不写入。
+
+---
+
+## 关于协议兼容性
+
+本插件实现了以下公开 API 协议的**服务端**，仅为本地工具互操作目的：
+
+- **Anthropic Messages API** — 协议规范属 Anthropic PBC
+- **OpenAI Chat Completions API** — 协议规范属 OpenAI
+- **OpenAI Responses API** — 协议规范属 OpenAI
+
+「Anthropic」「Claude」「OpenAI」「ChatGPT」「Codex」等名称是其各自所有者的商标。
+本插件与这些公司**没有任何隶属、赞助或背书关系**，名称的使用仅为说明协议兼容性
+（合理使用 / nominative fair use）。本插件不是这些公司的官方产品，也未获其认证。
+
+---
+
+## 关于模型供应商
+
+本插件**不提供、不分发、不转售任何模型服务**。它只是把 DeepSeek Harness 中
+已经注册的供应商路由，按标准协议格式转发给本地调用方。
+
+模型的实际调用由 DeepSeek Harness 及其连接器插件完成，遵循各供应商自己的
+服务条款。使用本插件不改变、不规避、不替代你对任何供应商的既有义务。
+
+**使用者责任**：请确保你通过本插件使用的每个模型服务，都符合该服务提供方的
+条款与当地法律法规。本插件作者无法核实、也不对你与第三方服务之间的协议关系
+承担任何责任。
