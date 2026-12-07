@@ -3,7 +3,7 @@
   "displayName": "DSH API Gateway",
   "description": "Serve every registered model provider through the Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs — model discovery, streaming, tool calls, and multi-turn conversations for Claude Code, Codex, and OpenCode.",
   "version": "1.0.0",
-  "author": "@flashkong/dsh-api-gateway contributors",
+  "author": "flashkong",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -82,5 +82,16 @@
     "@deepseek-ai/dsh-client-ui-slots": {
       "optional": true
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flashkong/dsh-api-gateway.git"
+  },
+  "homepage": "https://github.com/Flashkong/dsh-api-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/Flashkong/dsh-api-gateway/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
