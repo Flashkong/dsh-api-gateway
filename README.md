@@ -89,27 +89,13 @@ Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。�
 
 ## 安装
 
-两种方式，任选一种。
-
-### 方式一：插件市场搜索安装
-
 1. 打开 DSH → **插件** → **添加插件**
-2. 输入 `https://github.com/Flashkong/dsh-api-gateway.git`
-3. 确认安装，重启 DSH
-
-### 方式二：克隆到本地安装
-
-```bash
-git clone https://github.com/Flashkong/dsh-api-gateway.git
-```
-
-然后：
-
-1. 打开 DSH → **插件** → **添加插件**
-2. 粘贴克隆下来的目录完整路径，例如 `E:\Code\dsh-api-gateway`
+2. 输入 `@flashkong/dsh-api-gateway`
 3. 确认安装，重启 DSH
 
 > **安装失败提示「版本太新」？** pnpm 默认拒绝安装 24 小时内发布的包，这是供应链安全策略。在 profile 的 `pnpm-workspace.yaml` 里加一行 `minimumReleaseAgeExclude: ['@flashkong/dsh-api-gateway@1.0.0']` 即可，只对这一个版本生效。
+
+装好后插件页会显示当前版本，有新版本时可以在插件页直接更新。
 
 ---
 
