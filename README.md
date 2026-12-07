@@ -94,7 +94,7 @@ Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。�
 ### 方式一：插件市场搜索安装
 
 1. 打开 DSH → **插件** → **添加插件**
-2. 输入 `@flashkong/dsh-api-gateway`
+2. 输入 `https://github.com/Flashkong/dsh-api-gateway.git`
 3. 确认安装，重启 DSH
 
 ### 方式二：克隆到本地安装
