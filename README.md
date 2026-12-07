@@ -1,52 +1,105 @@
 # @flashkong/dsh-api-gateway
 
-> 把 DSH 里已登录的模型，变成任何编码代理都能用的标准 API。
+**把你的 DSH 模型变成标准 API，让 Claude Code、Codex、OpenCode 直接用上。**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-4B6BFB)](https://github.com/deepseek-ai/deepseek-harness)
 
 ---
 
 ## 这是什么
 
-你在 DSH 里装了连接器插件之后，Trae、WorkBuddy、Qoder 的模型都能用了 —— 但只在 DSH 里面能用。
+DeepSeek Harness（DSH）里装了连接器插件（`dsh-connect-trae`、`dsh-connect-workbuddy`、`@dmh2002/dsh-connect-qoder` 等）之后，你能在 DSH 界面里用上 Trae、WorkBuddy、Qoder、DeepSeek 官方的模型 —— 免登录、免 API Key、免充值。
 
-想用 Claude Code 写代码、用 Codex 跑任务、用 OpenCode 重构？它们只认 Anthropic 或 OpenAI 的标准 API，拿不到 DSH 里的模型。
+但**这些模型只在 DSH 内部可用**。想用 Claude Code 写代码、用 Codex 跑任务、用 OpenCode 做重构，它们只认 Anthropic 或 OpenAI 的标准 API，拿不到 DSH 里的模型。
 
-**这个插件补上那一环。** 它把 DSH 已注册的全部模型，翻译成三套标准协议暴露出来：
+这个插件补上那一环：把 DSH 已注册的**全部**模型供应商，翻译成三套标准协议暴露出来。
 
 ```
-DSH 里的模型  →  API 网关  →  Claude Code / Codex / OpenCode / Claude Desktop
+Claude Code ─┐
+Codex ───────┼─→ @flashkong/dsh-api-gateway ─→ DSH llm 注册表 ─→ trae / workbuddy / qoder / …
+OpenCode ────┘     (本插件)            (连接器插件注册的)
 ```
 
-### 为什么值得用
+## 支持的模型供应商
 
-**不用再登录一次。** 网关借用的正是 DSH 里已登录的账号。你在 DSH 里能用的模型，接上网关就能用，不需要在任何代理里重新配 API Key、重新充值。
+**装什么连接器，就有什么模型。** 网关不挑供应商，只读 DSH 的注册表。
 
-**一个网关，所有模型。** 装上几个连接器，网关就自动汇总几个供应商的模型。换模型只改一个参数，不用换客户端配置。
+| 连接器插件 | 供应商路由 | 状态 |
+|---|---|---|
+| [dsh-connect-trae](https://github.com/dingminhua/dsh-connect-trae) | `trae` / `trae-enterprise` / `trae-global` | ✅ 实测通过 |
+| [dsh-connect-workbuddy](https://github.com/dingminhua/dsh-connect-workbuddy) | `workbuddy` / `workbuddy-global` | ✅ 实测通过 |
+| [@dmh2002/dsh-connect-qoder](https://github.com/dingminhua/dsh-connect-qoder) | `qoder` / `qoder-global` | ✅ 实测通过 |
+| `dsh-connect-doubao` | `doubao` | ✅ 接口兼容 |
+| `dsh-llm-deepseek-api-key` | `deepseek-official` | ✅ 接口兼容 |
+| `dsh-llm-deepseek-account` | `deepseek-account` | ✅ 接口兼容 |
+| 你自己写的连接器 | 任意 | ✅ 只要注册进 `ctx.llm` |
 
-**协议齐全。** Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 三套都支持，流式输出、工具调用、多轮对话、图片输入都在。主流编码代理开箱即用。
+只要连接器通过 DSH 的 `llm` 服务注册了路由，网关就会自动发现它 —— 不需要改网关代码，也不需要改连接器代码。
 
-### 支持的供应商
+<details>
+<summary><b>各供应商的实测细节与已知限制</b></summary>
 
-DSH 里装了哪个连接器，网关就自动支持哪个。已实测：
+**Trae** — 三个区域并行（国内版 / 企业版 / 国际版）。国内版与国际版凭据独立，企业版共享 CN 凭据但独立计费。实测 `trae/deepseek-v4.1-flash` 的文本、流式、工具调用、多轮、图片全部正常。
 
-| 供应商 | 说明 |
-|---|---|
-| **DeepSeek 官方** | DSH 内置 |
-| **Trae** | 国内版与国际版 |
-| **Qoder** | 国内版与国际版 |
-| **WorkBuddy** | 国内版与国际版 |
+**WorkBuddy** — 国内版与国际版独立。实测 `workbuddy/glm-5.3` 可用；登录态过期时网关如实透传 401，重新登录桌面端即可。
 
-模型列表由插件实时读取，装新连接器后无需改网关配置。
+**Qoder** — 国内版与国际版是**两套独立 PAT**。
 
-### 支持的编码代理
+- `qoder`（国内版）：实测 `qmodel_latest` / `gfmodel` / `dfmodel` 的文本、流式、工具调用全部正常
+- `qoder-global`（国际版）：模型能列出，但需要单独填国际版 PAT，否则返回 `401 未配置 Qoder PAT`
+- ⚠️ **图片输入有已知限制**：qoder 插件只在 `listModels()` 里声明 `inputModalities`，没在 `resolveModel()` 里声明。而 DSH 的图片降级判断读的是后者，所以部分模型（如 `qmodel_latest`）的图片会在进入 adapter 前被换成文本占位符。需要图片时请用 `qoder/gfmodel` 或 `qoder/dfmodel`，它们声明完整，实测能正确识别图片。这是 qoder 插件侧的声明问题，网关无法绕过。
 
-| 工具 | 协议 |
-|---|---|
-| Claude Code | Anthropic |
-| Claude Desktop | Anthropic |
-| Codex | OpenAI Responses |
-| OpenCode | OpenAI Chat Completions |
-| Cline / Continue / Aider | OpenAI Chat Completions |
-| 任何 Anthropic / OpenAI SDK | 两者皆可 |
+**DeepSeek 官方** — 需要 API Key 或账号登录。未配置时路由存在但模型列表为空。
+
+</details>
+
+
+## 为什么用它
+
+**🔌 零配置接模型**
+不用申请 API Key，不用充值。DSH 里能用的模型，接上就能用。
+
+**🧩 不碰你的连接器**
+不注册任何 adapter，只读 DSH 的模型注册表。不会跟 `dsh-connect-*` 抢路由，不改它们一行代码，不重复实现登录和认证。连接器更新、换账号、加模型，网关自动跟上。
+
+**🔄 三套协议，一套模型**
+Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。三个编码代理各用各的协议，共用同一批模型。
+
+**⚡ 完整能力**
+流式输出、工具调用、多轮对话、推理内容、图片输入全部支持。工具调用的 `index` 编号、`stop_reason`、并行调用都按各协议规范处理。
+
+图片输入取决于具体模型是否声明支持 —— 声明了的模型（如 `trae/deepseek-v4.1-flash`、`qoder/gfmodel`）实测能正确识别，未声明的会被 DSH 降级为文本。
+
+**🛡️ 独立端口**
+不占用 DSH 的 web 端口。编码代理指向的地址不会因为 DSH 重启或改端口而失效。
+
+## 支持的编码代理
+
+| 工具 | 协议 | 状态 |
+|---|---|---|
+| [Claude Code](https://claude.com/claude-code) | `/v1/messages` | ✅ 实测通过 |
+| [Claude Desktop](https://claude.com/download)（桌面版） | `/v1/messages` | ✅ 需生成配置，见[下方](#claude-desktop桌面版) |
+| [Codex](https://github.com/openai/codex) | `/v1/responses` | ✅ 实测通过 |
+| [OpenCode](https://opencode.ai) | `/v1/chat/completions` | ✅ 实测通过 |
+| 任意 Anthropic SDK | `/v1/messages` | ✅ |
+| 任意 OpenAI SDK | `/v1/chat/completions` | ✅ |
+
+## 一个必须知道的前提
+
+**网关跑在 DSH 进程里。DSH 关掉，网关就消失。**
+
+因为它借用的正是 DSH 里已登录的模型供应商，而那些供应商只存在于 DSH 运行时。所以：
+
+```
+DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
+```
+
+任何一环断了，编码代理那边就会看到连接被拒、401、或空模型列表。这不是 bug，是这个方案的本质 —— 它把「只在 DSH 内可用」的东西变成「对外可用」，代价就是同生共死。
+
+> ⚠️ **安全提示**：网关是一个网络服务。默认只监听 `127.0.0.1`，默认密钥是公开的 `123456`。
+> 这个组合在本机使用是安全的。若要局域网共用，**必须**把 `apiKey` 换成真正的随机密钥，
+> 否则同网段任何人都能用你的模型额度。详见 [安全策略](SECURITY.md)。
 
 ---
 
@@ -132,16 +185,6 @@ export OPENAI_API_KEY="123456"
 > **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
 > 仅本机使用时够用；一旦改成局域网地址，**必须**换掉，否则同网段任何人都能用你的模型额度。
 
-### 一个必须知道的前提
-
-**网关跑在 DSH 进程里。DSH 关掉，网关就消失。**
-
-因为它借用的正是 DSH 里已登录的模型供应商，而那些供应商只存在于 DSH 运行时。所以：
-
-```
-DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
-```
-
 ---
 
 ## 免责声明
@@ -175,7 +218,7 @@ DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
 
 本项目参考了以下实现：
 
-- [DSH 官方 LLM Service 接口](https://github.com/deepseek-ai/dsh) —— `ctx.llm` 的契约定义
+- [DSH 官方 LLM Service 接口](https://github.com/deepseek-ai/deepseek-harness) —— `ctx.llm` 的契约定义
 - [crackerghost/DSH-GOD](https://github.com/crackerghost/DSH-GOD) —— 网关分层思路
 - [dingminhua/dsh-connect-trae](https://github.com/dingminhua/dsh-connect-trae)、[dsh-connect-workbuddy](https://github.com/dingminhua/dsh-connect-workbuddy) —— 连接器插件的设置页实现模式
 
