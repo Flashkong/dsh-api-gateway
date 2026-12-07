@@ -78,7 +78,13 @@ const titleCase = (part) => BRANDS[part.toLowerCase()]
 
 const labelFor = (row) => {
   const providerName = row.owned_by.split('-').map(titleCase).join(' ')
-  // The row carries the real id; only the emitted `name` is aliased.
+  // Prefer the provider's own display name: a connector may register an opaque
+  // id (`qoder/qfmodel`) whose readable form exists only in `name`
+  // (`Qwen3.8-Flash`), and deriving a label from the id would produce
+  // `Qoder · Qfmodel`, which names nothing.
+  if (typeof row.name === 'string' && row.name !== '') {
+    return `${providerName} · ${row.name}`
+  }
   const modelName = row.id.slice(row.id.indexOf('/') + 1).split('-').map(titleCase).join(' ')
   return `${providerName} · ${modelName}`
 }
