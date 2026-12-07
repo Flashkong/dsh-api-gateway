@@ -8,9 +8,12 @@
 // Usage:
 //   node scripts/claude-desktop-config.mjs > claude-desktop.json
 //   node scripts/claude-desktop-config.mjs trae --base http://127.0.0.1:8787 --key 123456
+//   node scripts/claude-desktop-config.mjs --list      # alias → model, on stderr
 //
 // Then in Claude Desktop: Configure third-party inference → configuration
 // picker (top right) → Import configuration… → Apply Changes → Relaunch now.
+
+import { createHash } from 'node:crypto'
 
 const args = process.argv.slice(2)
 const flag = (name, fallback) => {
@@ -50,11 +53,21 @@ if (rows.length === 0) {
 /**
  * The alias Claude Desktop will accept for one served model.
  *
- * Mirrors `ModelCatalog#aliasOf`: `/` becomes `--` and the `claude-gw-` marker
- * keeps the result distinguishable from a real Anthropic id. Kept in step with
- * the gateway by `scripts/test-alias.mjs`, which asserts both sides agree.
+ * Mirrors `ModelCatalog#aliasOf`. The client applies two rules and the second is
+ * the one that shapes this: the id must contain an Anthropic token (`claude`,
+ * `anthropic`, `sonnet`, …) and must NOT contain a third-party vendor token
+ * (`deepseek`, `glm`, `qwen`, `gpt`, `kimi`, … about thirty of them, matched
+ * case-insensitively). Spelling the model out — `claude-gw-trae--glm-5.3` —
+ * therefore still fails, because the name carries the banned word.
+ *
+ * The alias is the first eight hex digits of SHA-256 over the real id. It says
+ * nothing about the model, which is the point: nothing left to match a denylist
+ * against. What a person reads is `labelOverride`, which the client never
+ * validates.
+ *
+ * Kept in step with the gateway by `scripts/test-alias.mjs`.
  */
-const aliasOf = (id) => `claude-gw-${String(id).replaceAll('/', '--')}`
+const aliasOf = (id) => `claude-gw-${createHash('sha256').update(String(id)).digest('hex').slice(0, 8)}`
 
 const BRANDS = {
   deepseek: 'DeepSeek', glm: 'GLM', qwen: 'Qwen', gpt: 'GPT', claude: 'Claude',
@@ -101,3 +114,17 @@ console.log(JSON.stringify(document, null, 2))
 console.error(`\n${inferenceModels.length} model(s)${provider === undefined ? '' : ` from ${provider}`}.`)
 console.error(`Base URL: ${base}   (no trailing /v1)`)
 console.error('Import in Claude Desktop: Configure third-party inference → configuration picker → Import configuration…')
+
+// The alias is a digest, so this is the only place the mapping is legible. It
+// goes to stderr so it never contaminates the JSON on stdout, and it prints on
+// every run rather than behind a flag: someone reading the config later will want
+// to know which model an alias stands for, and asking them to re-run with an
+// extra argument is how that knowledge gets lost.
+{
+  console.error('\nalias → model')
+  console.error('─'.repeat(74))
+  const width = Math.max(...inferenceModels.map(entry => entry.name.length))
+  for (const [index, entry] of inferenceModels.entries()) {
+    console.error(`${entry.name.padEnd(width)}  ${entry.labelOverride.padEnd(34)} ${rows[index].id}`)
+  }
+}

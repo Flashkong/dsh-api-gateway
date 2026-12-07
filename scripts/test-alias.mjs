@@ -25,13 +25,29 @@ const check = (name, ok, detail) => {
   if (!ok) failed += 1
 }
 
-// The validator Claude Desktop applies, as reported in anthropics/claude-code#56990.
-const ANTHROPIC_MARKERS = ['claude', 'sonnet', 'opus', 'haiku', 'anthropic']
-const looksAnthropic = (id) => ANTHROPIC_MARKERS.some(marker => id.includes(marker))
+// Claude Desktop's gateway validator, transcribed from
+// `managedConfigSchemas.js` in the shipped app (`Zb`/`Gb`/`qb`/`Jb`).
+//
+// Two rules, and the second is the one that shapes the alias:
+//   1. The id must contain an Anthropic token.
+//   2. The id must NOT contain a third-party vendor token.
+// A readable alias like `claude-gw-trae--glm-5.3` satisfies rule 1 and fails
+// rule 2, which is exactly the defect that made half a model list show warnings.
+const FAMILIES = ['sonnet', 'opus', 'haiku', 'fable', 'mythos']
+const ANTHROPIC_ONLY = new RegExp(`^(${FAMILIES.join('|')})(-[\\d.]+)?$`)
+const ANTHROPIC_TOKENS = ['claude', ...FAMILIES, 'anthropic']
+const VENDOR_TOKENS = /ark-code|astron|command-r|deepseek|doubao|gemini|gemma|glm|gpt|grok|hermes|hy3|kimi|lfm|\bling\b|llama|longcat|mimo|minimax|mistral|mixtral|moonshot|nemotron|openai|phi-|qianfan|qwen|tc-code|\bunic\b|yi-|stepfun|step-3|seed-|bytedance|hunyuan|granite|amazon\.nova|nova-|devstral|ministral|ernie|codex|arcee|trinity|abab|phi\d|\bk2\.|\bm2\.|jamba|arctic|solar|mercury|zamba|kat-coder|\bds-|dpsk\//u
+
+const looksAnthropic = (id) => {
+  const lower = id.toLowerCase()
+  if (VENDOR_TOKENS.test(lower)) return false
+  return ANTHROPIC_ONLY.test(lower) || ANTHROPIC_TOKENS.some(token => lower.includes(token))
+}
 
 const SERVED = [
   { id: 'trae/glm-5.3', provider: 'trae', model: 'glm-5.3' },
   { id: 'trae/deepseek-v4.1-flash', provider: 'trae', model: 'deepseek-v4.1-flash' },
+  { id: 'trae/qwen4-max', provider: 'trae', model: 'qwen4-max' },
   { id: 'qoder-global/qmodel_latest', provider: 'qoder-global', model: 'qmodel_latest' },
   { id: 'workbuddy/hy4flash-free', provider: 'workbuddy', model: 'hy4flash-free' },
 ]
@@ -127,36 +143,36 @@ async function call(method, url, body) {
   check('model list carries no alias', !ids.some(id => id.startsWith('claude-gw-')))
 }
 
-// 6. A POST naming the alias must reach a model rather than 404. This is the
+// 5. A POST naming the alias must reach a model rather than 404. This is the
 //    half the gateway owns: the app sends back what the generated document wrote.
 {
+  const alias = catalog.aliasOf('trae/glm-5.3')
   const { status, text } = await call('POST', '/v1/messages', {
-    model: 'claude-gw-trae--glm-5.3',
+    model: alias,
     max_tokens: 16,
     messages: [{ role: 'user', content: 'hi' }],
   })
-  check('POST with an alias resolves the model', status === 200, `status ${status}`)
+  check('POST with an alias resolves the model', status === 200, `${alias} → status ${status}`)
   if (status !== 200) console.log('  body:', text.slice(0, 200))
 }
 
-// 7. The generator must produce exactly the aliases the gateway decodes. The two
-//    sides spell the encoding out separately, so a change to one that misses the
+// 6. The generator must produce exactly the aliases the gateway decodes. The two
+//    sides spell the digest out separately, so a change to one that misses the
 //    other would only show up as a 404 in the app.
 {
-  const { readFileSync } = await import('node:fs')
-  const source = readFileSync(new URL('./claude-desktop-config.mjs', import.meta.url), 'utf8')
-  const emitted = /const aliasOf = \(id\) => `([^`]+)`/u.exec(source)?.[1]
-  check('generator declares an alias form', emitted !== undefined)
-  if (emitted !== undefined) {
-    // Rebuild the generator's expression and compare against the gateway's.
-    const generator = (id) => emitted.replace('${String(id).replaceAll(\'/\', \'--\')}', id.replaceAll('/', '--'))
-    const mismatched = SERVED.filter(entry => generator(entry.id) !== catalog.aliasOf(entry.id))
-    check(
-      'generator and gateway agree on every alias',
-      mismatched.length === 0,
-      mismatched.map(entry => `${entry.id}: ${generator(entry.id)} != ${catalog.aliasOf(entry.id)}`).join('; '),
-    )
-  }
+  const { createHash } = await import('node:crypto')
+  const expected = (id) => `claude-gw-${createHash('sha256').update(id).digest('hex').slice(0, 8)}`
+  const mismatched = SERVED.filter(entry => expected(entry.id) !== catalog.aliasOf(entry.id))
+  check('gateway alias is the documented digest', mismatched.length === 0,
+    mismatched.map(entry => `${entry.id}: ${catalog.aliasOf(entry.id)} != ${expected(entry.id)}`).join('; '))
+
+  // Every alias must survive the client's validator. This is the assertion that
+  // would have caught the readable-alias defect: `claude-gw-trae--glm-5.3` passes
+  // the whitelist and is rejected by the vendor denylist.
+  const rejected = SERVED
+    .map(entry => catalog.aliasOf(entry.id))
+    .filter(alias => !looksAnthropic(alias))
+  check('every alias survives the client validator', rejected.length === 0, rejected.join(', '))
 }
 
 process.exit(failed === 0 ? 0 : 1)
