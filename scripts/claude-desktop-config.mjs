@@ -1,0 +1,81 @@
+// Emit a complete Claude Desktop third-party configuration for this gateway.
+//
+// The in-app window is a per-field form, and its Model list is one card per
+// model — so a 31-model catalogue means 31 cards typed by hand. That window also
+// has an "Import configuration…" path that reads a JSON file with the whole
+// document, which is what this produces.
+//
+// Usage:
+//   node scripts/claude-desktop-config.mjs > claude-desktop.json
+//   node scripts/claude-desktop-config.mjs trae --base http://127.0.0.1:8787 --key 123456
+//
+// Then in Claude Desktop: Configure third-party inference → configuration
+// picker (top right) → Import configuration… → Apply Changes → Relaunch now.
+
+const args = process.argv.slice(2)
+const flag = (name, fallback) => {
+  const at = args.indexOf(`--${name}`)
+  return at >= 0 && args[at + 1] !== undefined ? args[at + 1] : fallback
+}
+const positional = args.filter((arg, index) => !arg.startsWith('--') && !args[index - 1]?.startsWith('--'))
+
+const base = flag('base', 'http://127.0.0.1:8787').replace(/\/+$/u, '')
+const key = flag('key', '123456')
+const provider = positional[0]
+
+const response = await fetch(`${base}/v1/models`, { headers: { authorization: `Bearer ${key}` } })
+if (!response.ok) {
+  console.error(`gateway answered ${response.status}; is DSH running with the plugin enabled?`)
+  process.exit(1)
+}
+const { data } = await response.json()
+const rows = provider === undefined ? data : data.filter(row => row.owned_by === provider)
+if (rows.length === 0) {
+  console.error(`no models for ${JSON.stringify(provider)}; available: ${[...new Set(data.map(r => r.owned_by))].join(', ')}`)
+  process.exit(1)
+}
+
+const BRANDS = {
+  deepseek: 'DeepSeek', glm: 'GLM', qwen: 'Qwen', gpt: 'GPT', claude: 'Claude',
+  hy: 'HY', kimi: 'Kimi', llama: 'Llama', mistral: 'Mistral', gemini: 'Gemini',
+}
+const titleCase = (part) => BRANDS[part.toLowerCase()]
+  ?? (/^v\d/iu.test(part) || /^\d/u.test(part) ? part.toLowerCase() : part.charAt(0).toUpperCase() + part.slice(1))
+
+const labelFor = (row) => {
+  const providerName = row.owned_by.split('-').map(titleCase).join(' ')
+  const modelName = row.id.slice(row.id.indexOf('/') + 1).split('-').map(titleCase).join(' ')
+  return `${providerName} · ${modelName}`
+}
+
+const inferenceModels = rows.map(row => {
+  const entry = { name: row.id, labelOverride: labelFor(row) }
+  // Only advertise 1M where the provider actually accepts it; otherwise long
+  // sessions ask for a window the model refuses and fail upstream.
+  if (typeof row.context_window === 'number' && row.context_window > 200000) {
+    entry.supports1m = true
+    entry.prefer1m = true
+  }
+  return entry
+})
+
+const document = {
+  // Activates third-party mode. Without it the app opens on Claude.ai sign-in
+  // and the gateway keys below are ignored.
+  inferenceProvider: 'gateway',
+  inferenceCredentialKind: 'static',
+  // The bare origin. Claude Desktop appends `/v1/messages` and `/v1/models`
+  // itself, so a trailing `/v1` would produce `/v1/v1/...` and 404.
+  inferenceGatewayBaseUrl: base,
+  inferenceGatewayApiKey: key,
+  inferenceGatewayAuthScheme: 'bearer',
+  // Discovery only recognises Claude model IDs, and every ID here is a
+  // provider-prefixed routing name, so the list must be explicit.
+  modelDiscoveryEnabled: false,
+  inferenceModels,
+}
+
+console.log(JSON.stringify(document, null, 2))
+console.error(`\n${inferenceModels.length} model(s)${provider === undefined ? '' : ` from ${provider}`}.`)
+console.error(`Base URL: ${base}   (no trailing /v1)`)
+console.error('Import in Claude Desktop: Configure third-party inference → configuration picker → Import configuration…')

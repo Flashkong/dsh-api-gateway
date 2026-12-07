@@ -42,7 +42,8 @@
     "test:client": "node scripts/test-client.mjs",
     "test:root": "node scripts/test-root.mjs",
     "test:race": "node scripts/test-race.mjs",
-    "models:claude-desktop": "node scripts/claude-desktop-models.mjs"
+    "models:claude-desktop": "node scripts/claude-desktop-models.mjs",
+    "config:claude-desktop": "node scripts/claude-desktop-config.mjs"
   },
   "keywords": [
     "dsh-plugin",
