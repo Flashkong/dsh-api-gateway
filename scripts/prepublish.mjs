@@ -106,6 +106,20 @@ const manifest = JSON.parse(read('package.json'))
     if (declared.platform !== 'web') {
       fail('dsh.client.platform', `expected "web", found ${JSON.stringify(declared.platform)}`)
     } else pass('dsh.client.platform', 'web')
+
+    // The Settings page can only edit fields the schema marks `.volatile()`.
+    // `dsh-settings` derives the served form with `volatileForm()`, which returns
+    // undefined when no field is live — and an entry with no form is skipped by
+    // the page's `formFor()`, so the section renders with nothing in it. That
+    // failure is completely silent, which is why it is checked here.
+    const configSource = join(ROOT, 'lib/config.js')
+    if (existsSync(configSource)) {
+      const source = readFileSync(configSource, 'utf8')
+      const live = source.match(/\.volatile\(\)/gu)?.length ?? 0
+      if (live === 0) {
+        fail('config exposes editable fields', 'no `.volatile()` field — the Settings page would render empty')
+      } else pass('config exposes editable fields', `${live} volatile field(s)`)
+    }
   }
 }
 
