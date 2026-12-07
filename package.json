@@ -38,7 +38,8 @@
     "verify": "node scripts/verify.mjs",
     "prepublishOnly": "node scripts/prepublish.mjs",
     "check:release": "node scripts/prepublish.mjs --check-npm",
-    "install:profile": "node scripts/install.mjs"
+    "install:profile": "node scripts/install.mjs",
+    "test:client": "node scripts/test-client.mjs"
   },
   "keywords": [
     "dsh-plugin",
