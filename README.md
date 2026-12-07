@@ -100,7 +100,7 @@ Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。�
 ### 方式二：克隆到本地安装
 
 ```bash
-git clone https://github.com/flashkong/dsh-api-gateway.git
+git clone https://github.com/Flashkong/dsh-api-gateway.git
 ```
 
 然后：
@@ -253,4 +253,4 @@ node scripts/claude-desktop-config.mjs > claude-desktop.json
 
 ## 许可证
 
-[MIT](LICENSE) © flashkong
+[MIT](LICENSE) © Flashkong

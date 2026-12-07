@@ -99,5 +99,5 @@
 
 ---
 
-[Unreleased]: https://github.com/flashkong/dsh-api-gateway/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/flashkong/dsh-api-gateway/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Flashkong/dsh-api-gateway/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Flashkong/dsh-api-gateway/releases/tag/v1.0.0

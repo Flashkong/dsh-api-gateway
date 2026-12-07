@@ -97,7 +97,7 @@ git init
 git add .
 git commit -m "feat: initial release v1.0.0"
 git branch -M main
-git remote add origin https://github.com/flashkong/dsh-api-gateway.git
+git remote add origin https://github.com/Flashkong/dsh-api-gateway.git
 git push -u origin main
 ```
 
@@ -162,13 +162,13 @@ git push
 稍等一分钟，索引地址就是：
 
 ```
-https://flashkong.github.io/dsh-api-gateway/index.json
+https://Flashkong.github.io/dsh-api-gateway/index.json
 ```
 
 验证能访问：
 
 ```bash
-curl https://flashkong.github.io/dsh-api-gateway/index.json
+curl https://Flashkong.github.io/dsh-api-gateway/index.json
 ```
 
 **3. 检查索引格式**
@@ -190,7 +190,7 @@ console.log(parseMarketIndex(raw, 'https://example.com/index.json'))
 打开 DSH → **设置 → 插件市场**，在索引地址栏填入：
 
 ```
-https://flashkong.github.io/dsh-api-gateway/index.json
+https://Flashkong.github.io/dsh-api-gateway/index.json
 ```
 
 保存后，市场里就会出现「API Gateway」。点安装即可。
@@ -201,7 +201,7 @@ https://flashkong.github.io/dsh-api-gateway/index.json
 >   name: "@deepseek-ai/dsh-plugin-market"
 >   config:
 >     indexes:
->       - https://flashkong.github.io/dsh-api-gateway/index.json
+>       - https://Flashkong.github.io/dsh-api-gateway/index.json
 > ```
 
 ---
@@ -304,5 +304,5 @@ cp market-index.json docs/index.json
 git add -A && git commit -m "release: v1.0.0" && git push
 
 # 用户侧
-# 设置 → 插件市场 → 填 https://flashkong.github.io/dsh-api-gateway/index.json
+# 设置 → 插件市场 → 填 https://Flashkong.github.io/dsh-api-gateway/index.json
 ```

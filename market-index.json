@@ -44,7 +44,7 @@
         "en": "Serve every registered model provider through the Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs, so Claude Code, Codex, and OpenCode can use them.",
         "zh": "把已注册的全部模型供应商通过 Anthropic Messages、OpenAI Chat Completions 与 OpenAI Responses 协议对外提供，供 Claude Code、Codex、OpenCode 接入。"
       },
-      "author": "flashkong",
+      "author": "Flashkong",
       "metadata": {
         "category": "integration",
         "keywords": [
