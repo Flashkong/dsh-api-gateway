@@ -43,3 +43,5 @@ doubao-credentials.*
 .agents/
 tmp/
 temp/
+
+.npmrc
