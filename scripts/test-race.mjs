@@ -106,4 +106,69 @@ function boot(servedNow) {
   check('nav glyph registers too', glyph !== undefined)
 }
 
+// 3. Namespace appears, disappears, then reappears — the timeline that made the
+//    page load only sometimes. `whileServed` calls the returned disposer when the
+//    namespace leaves; a page that tore its registrations down there would be
+//    gone for good, because the renderer caches each entry's inject result by
+//    object identity and never re-evaluates it.
+{
+  const registered = []
+  let emit
+  const scope = {
+    getSnapshot: () => ({
+      status: 'ready', writable: true, revision: 1,
+      value: { enabled: true, port: 8787, apiKey: 'x', host: '127.0.0.1' },
+      base: {}, user: {},
+    }),
+    subscribe: () => () => {},
+    set: async () => true,
+    unset: async () => true,
+    mutate: async () => true,
+  }
+  const ctx = {
+    get: (name) => (name === 'configForms' ? {
+      get: () => scope,
+      whileServed: (namespaces, register) => {
+        // Expose the callback so the test can drive the edges itself.
+        emit = (served) => {
+          if (served) {
+            const off = register(new Set(namespaces))
+            emitOff = off
+          } else if (emitOff !== undefined) {
+            emitOff()
+            emitOff = undefined
+          }
+        }
+        return () => {}
+      },
+    } : undefined),
+    effect: (fn) => { fn() },
+    slots: {
+      register: (options, component) => {
+        registered.push({ options, component })
+        return () => {
+          const at = registered.findIndex(entry => entry.options === options)
+          if (at >= 0) registered.splice(at, 1)
+        }
+      },
+      inject: (name, fn) => fn(),
+    },
+  }
+  let emitOff
+  mod.apply(ctx)
+
+  const before = registered.filter(entry => entry.options.name === 'settings.section').length
+  emit(true)
+  const served = registered.filter(entry => entry.options.name === 'settings.section').length
+  emit(false)
+  const afterDrop = registered.filter(entry => entry.options.name === 'settings.section').length
+  emit(true)
+  const afterReturn = registered.filter(entry => entry.options.name === 'settings.section').length
+
+  check('page registered before any edge', before === 1, `${before}`)
+  check('page survives the namespace arriving', served === 1, `${served}`)
+  check('page survives the namespace leaving', afterDrop === 1, `${afterDrop}`)
+  check('page survives the namespace returning', afterReturn === 1, `${afterReturn}`)
+}
+
 process.exit(failed === 0 ? 0 : 1)

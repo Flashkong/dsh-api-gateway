@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "API 网关",
+    "title": "@flashkong/dsh-api-gateway",
     "description": "把 DSH 中已注册的全部模型供应商通过 Anthropic、OpenAI Chat 与 Responses 协议对外提供，供 Claude Code、Codex、OpenCode 接入。"
   }
 }
