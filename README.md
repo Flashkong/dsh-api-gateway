@@ -183,53 +183,19 @@ export OPENAI_API_KEY="123456"          # Codex / OpenCode
 
 ### 想改端口或密钥
 
-**方式一：图形界面（推荐）**
+打开 **设置 → API 网关**，页面上直接改：端口、密钥、监听地址、启用开关。
 
-**插件页 → 找到 API Gateway → 点开详情**，页面上直接有配置表单：端口、密钥、监听地址、启用开关。
-
-改完点「保存」即刻写入 profile，重启 DSH 生效。字段旁的「已修改」标记表示该项覆盖了默认值；点「恢复默认」可以清掉所有覆盖。
-
-> 表单只有在 Web 界面里才有。如果你用的是纯命令行 profile，用下面方式二。
-
-**方式二：编辑配置文件**
-
-改 profile 的 `cordis.patch.yml`，追加一段覆盖：
-
-```yaml
-- id: dsh-api-gateway
-  name: '@flashkong/dsh-api-gateway'
-  config:
-    port: 9000
-    apiKey: 换成你自己的随机字符串
-```
+改完点「保存」写入 profile，重启 DSH 生效。改过的字段旁边会显示「已修改」；点「恢复默认」可以清掉所有覆盖。
 
 > **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
 > 仅本机使用（`127.0.0.1`）时够用；一旦改成局域网地址，**必须**换掉，
 > 否则同网段任何人都能用你的模型额度。插件启动时会检测这个组合并告警。
 
-### 命令行与脚本安装
-
-不想用图形界面的话：
-
-```bash
-# 直接装本地目录
-node scripts/install.mjs --profile desktop --spec "file:E:\Code\DSH通用接口\dsh-api-gateway"
-
-# 或装 npm 上的版本
-node scripts/install.mjs --profile desktop
-
-# 或从 tarball
-pnpm pack
-node scripts/install.mjs --profile desktop --spec "./flashkong-dsh-api-gateway-1.0.0.tgz"
-```
-
-`scripts/install.mjs` 会做三件事：解析 profile 目录、处理 pnpm 供应链新鲜度检查、调用 `dsh plugin add`。
-
 ### 刚发布的版本装不上？
 
 pnpm 默认拒绝安装 24 小时内发布的包（`ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`）。这是供应链安全策略，不是插件问题。
 
-用 `scripts/install.mjs` 装会自动加白名单；手动装的话，在 profile 的 `pnpm-workspace.yaml` 里加一行：
+在 profile 的 `pnpm-workspace.yaml` 里加一行白名单：
 
 ```yaml
 minimumReleaseAgeExclude:
@@ -242,16 +208,11 @@ minimumReleaseAgeExclude:
 
 ## 配置
 
-**最小配置只需要端口：**
+**装完就能用，不用配任何东西。** 默认端口 `8787`、密钥 `123456`、仅本机监听。
 
-```yaml
-- id: dsh-api-gateway
-  name: '@flashkong/dsh-api-gateway'
-  config:
-    port: 8787
-```
+要改就打开 **设置 → API 网关**，图形界面里直接改，改完点「保存」。
 
-密钥不用配。默认是 `123456`，编码代理那边填这个就行：
+密钥不用特意配 —— 默认就是 `123456`，编码代理那边填这个就行：
 
 ```bash
 export ANTHROPIC_AUTH_TOKEN="123456"    # Claude Code
@@ -259,29 +220,21 @@ export OPENAI_API_KEY="123456"          # Codex / OpenCode
 ```
 
 > **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
-> 仅本机使用（`host: 127.0.0.1`）时够用；一旦监听非 loopback 地址，**必须**换成真正的随机密钥，
+> 仅本机使用（`127.0.0.1`）时够用；一旦监听非 loopback 地址，**必须**换成真正的随机密钥，
 > 否则同网段任何人都能用你的模型额度。
-
-换密钥：
-
-```yaml
-- id: dsh-api-gateway
-  name: '@flashkong/dsh-api-gateway'
-  config:
-    port: 8787
-    apiKey: 换成你自己的随机字符串
-```
 
 <details>
 <summary><b>完整配置项</b></summary>
+
+界面上能改的是前四项，其余项在 profile 的 `cordis.patch.yml` 里设。
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
 | `enabled` | `true` | 是否启动监听 |
 | `host` | `127.0.0.1` | 监听地址，必须是具体 IP 字面量（不能写 `0.0.0.0`） |
 | `port` | `8787` | 监听端口；`0` 由系统分配 |
-| `portFallback` | `true` | 端口被占用时自动换空闲端口 |
 | `apiKey` | `'123456'` | 共享密钥，请求带 `Authorization: Bearer …` 或 `x-api-key`。设为 `''` 则完全不校验 |
+| `portFallback` | `true` | 端口被占用时自动换空闲端口 |
 | `allowAnonymous` | `false` | 配了 `apiKey` 时是否仍放行无凭据请求 |
 | `exposeProviders` | `[]` | 只暴露这些供应商；空表示全部 |
 | `hideProviders` | `[]` | 排除这些供应商 |
@@ -300,42 +253,9 @@ export OPENAI_API_KEY="123456"          # Codex / OpenCode
 
 ### 先看看有什么模型
 
-```bash
-curl http://127.0.0.1:8787/v1/models \
-  -H "Authorization: Bearer 123456"
-```
+浏览器打开 **http://127.0.0.1:8787**
 
-```json
-{
-  "object": "list",
-  "data": [
-    {
-      "id": "trae/deepseek-v4.1-flash",
-      "object": "model",
-      "owned_by": "trae",
-      "context_window": 300000
-    },
-    {
-      "id": "workbuddy/glm-5.3",
-      "object": "model",
-      "owned_by": "workbuddy",
-      "context_window": 1000000
-    },
-    {
-      "id": "qoder/qmodel_latest",
-      "object": "model",
-      "owned_by": "qoder",
-      "context_window": 200000
-    },
-    {
-      "id": "qoder/gfmodel",
-      "object": "model",
-      "owned_by": "qoder",
-      "context_window": 200000
-    }
-  ]
-}
-```
+页面上能看到网关状态、接入地址、供应商列表和全部模型，不用敲命令。
 
 模型 id 的格式是 `供应商/模型名`。同一个模型可能被多个供应商提供（比如 `glm-5.3` 在 trae 和 workbuddy 都有），用全名就能明确指定要哪个。
 
