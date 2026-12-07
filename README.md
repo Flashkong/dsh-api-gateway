@@ -85,23 +85,7 @@ Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。�
 | 任意 Anthropic SDK | `/v1/messages` | ✅ |
 | 任意 OpenAI SDK | `/v1/chat/completions` | ✅ |
 
-## 一个必须知道的前提
 
-**网关跑在 DSH 进程里。DSH 关掉，网关就消失。**
-
-因为它借用的正是 DSH 里已登录的模型供应商，而那些供应商只存在于 DSH 运行时。所以：
-
-```
-DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
-```
-
-任何一环断了，编码代理那边就会看到连接被拒、401、或空模型列表。这不是 bug，是这个方案的本质 —— 它把「只在 DSH 内可用」的东西变成「对外可用」，代价就是同生共死。
-
-> ⚠️ **安全提示**：网关是一个网络服务。默认只监听 `127.0.0.1`，默认密钥是公开的 `123456`。
-> 这个组合在本机使用是安全的。若要局域网共用，**必须**把 `apiKey` 换成真正的随机密钥，
-> 否则同网段任何人都能用你的模型额度。详见 [安全策略](SECURITY.md)。
-
----
 
 ## 安装
 
@@ -149,10 +133,28 @@ git clone https://github.com/flashkong/dsh-api-gateway.git
 
 **Claude Code**
 
+设两个环境变量，然后正常启动 `claude`：
+
 ```bash
 export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
 export ANTHROPIC_AUTH_TOKEN="123456"
 ```
+
+Windows PowerShell 用 `$env:` 语法：
+
+```powershell
+$env:ANTHROPIC_BASE_URL = "http://127.0.0.1:8787"
+$env:ANTHROPIC_AUTH_TOKEN = "123456"
+```
+
+启动后 Claude Code 的所有请求都会走网关。换模型用 `--model`：
+
+```bash
+claude --model "trae/glm-5.3"
+claude --model "workbuddy/deepseek-v4.1-flash"
+```
+
+想固定下来，把这两行写进 shell 配置文件（`~/.bashrc`、`~/.zshrc`，或 PowerShell 的 `$PROFILE`）。
 
 **Codex / OpenCode**
 
@@ -170,7 +172,30 @@ export OPENAI_API_KEY="123456"
 
 **Claude Desktop（桌面版）**
 
-桌面版和命令行版配置互相独立，要用它自带的「第三方推理」窗口，并且需要先生成一份配置文件。详细步骤见 [技术文档](docs/TECHNICAL.md#claude-desktop-桌面版)。
+桌面版和命令行版配置互相独立 —— 在终端里设了环境变量，桌面版不会生效。桌面版要用它自带的「第三方推理」窗口导入一份配置文件。
+
+**1. 生成配置文件**
+
+在插件目录下运行：
+
+```bash
+node scripts/claude-desktop-config.mjs > claude-desktop.json
+```
+
+终端会同时打印对照表，告诉你每个别名对应哪个模型。
+
+**2. 打开开发者模式**
+
+- **Windows**：登录界面左上角 `☰` → Help → Troubleshooting → Enable Developer Mode
+- **macOS**：菜单栏 Help → Troubleshooting → Enable Developer Mode
+
+**3. 导入配置**
+
+`Developer → Configure Third-Party Inference…` → 右上角 **Default ⌄** → **Import configuration…** → 选刚才生成的 `claude-desktop.json` → **Apply Changes** → **Relaunch now**
+
+重启后在模型选择器里就能看到 Trae、Qoder、WorkBuddy 的模型，显示的是可读名字。
+
+> 桌面版对模型 ID 有客户端侧的校验（必须像 Anthropic 模型名，且不能含第三方品牌词），所以生成的是别名。网关会把它映射回真实模型，其他客户端不受影响。
 
 ### 第三步：选模型
 
