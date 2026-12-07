@@ -79,6 +79,7 @@ Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 同时提供。�
 | 工具 | 协议 | 状态 |
 |---|---|---|
 | [Claude Code](https://claude.com/claude-code) | `/v1/messages` | ✅ 实测通过 |
+| [Claude Desktop](https://claude.com/download)（桌面版） | `/v1/messages` | ✅ 需生成配置，见[下方](#claude-desktop桌面版) |
 | [Codex](https://github.com/openai/codex) | `/v1/responses` | ✅ 实测通过 |
 | [OpenCode](https://opencode.ai) | `/v1/chat/completions` | ✅ 实测通过 |
 | 任意 Anthropic SDK | `/v1/messages` | ✅ |
@@ -431,6 +432,90 @@ opencode run "重构这个函数" --model "dshgw/workbuddy/glm-5.3"
 | Continue | OpenAI | `http://127.0.0.1:8787/v1` |
 | Aider | OpenAI | `http://127.0.0.1:8787/v1` |
 | 任何 Anthropic SDK | Anthropic | `http://127.0.0.1:8787` |
+
+### Claude Desktop（桌面版）
+
+桌面版和命令行版**配置互相独立**。CLI 里设了 `ANTHROPIC_BASE_URL` 不代表桌面版生效 —— 桌面版要用它自带的「第三方推理」窗口。
+
+#### 第一步：打开配置窗口
+
+这个菜单默认隐藏，需要先开开发者模式：
+
+- **Windows**：登录界面左上角 `☰` → Help → Troubleshooting → Enable Developer Mode
+- **macOS**：菜单栏 Help → Troubleshooting → Enable Developer Mode
+
+然后 `Developer → Configure Third-Party Inference…`
+
+#### 第二步：生成配置文件
+
+```bash
+cd dsh-api-gateway
+node scripts/claude-desktop-config.mjs > claude-desktop.json
+```
+
+只要某个供应商：
+
+```bash
+node scripts/claude-desktop-config.mjs trae > claude-desktop.json
+node scripts/claude-desktop-config.mjs qoder > claude-desktop.json
+```
+
+换端口或密钥：
+
+```bash
+node scripts/claude-desktop-config.mjs --base http://127.0.0.1:9000 --key 你的密钥 > claude-desktop.json
+```
+
+命令会同时在终端打印对照表，告诉你每个别名对应哪个模型：
+
+```
+alias → model
+──────────────────────────────────────────────────────────
+claude-gw-155fa02c  Trae · GLM 5.3            trae/glm-5.3
+claude-gw-1cabe4d2  Trae · DeepSeek v4.1 Flash trae/deepseek-v4.1-flash
+```
+
+#### 第三步：导入
+
+配置窗口右上角 **Default ⌄** → **Import configuration…** → 选 `claude-desktop.json` → **Apply Changes** → **Relaunch now**
+
+选择器里看到的是可读名字（`Trae · GLM 5.3`），不是那串 `claude-gw-` 前缀。
+
+#### 为什么要生成而不是手填
+
+桌面版对模型 ID 有两条硬性校验，都在客户端侧，网关改不了：
+
+1. ID 必须含 `claude`、`anthropic`、`sonnet`、`opus`、`haiku` 之一
+2. ID **不能**含第三方品牌词 —— `deepseek`、`glm`、`qwen`、`gpt`、`kimi`、`llama` 等约三十个
+
+所以 `trae/glm-5.3` 会被拒绝（两条都不满足），`claude-gw-trae--glm-5.3` 也会被拒绝（满足第一条，但含 `glm` 触发第二条）。
+
+脚本生成的是哈希别名 `claude-gw-155fa02c`，不含任何品牌词。网关会把它映射回真实模型，其他客户端不受影响 —— 它们看到的仍是 `trae/glm-5.3`。
+
+#### 手动填写的话
+
+如果不想导入文件，在配置窗口的 **Model list** 里逐个添加，每张卡片填：
+
+| 字段 | 填什么 |
+|---|---|
+| **Model ID** | 用脚本打印的 `claude-gw-xxxxxxxx` |
+| **Display name** | 随便写，比如 `Trae · GLM 5.3` |
+| **Offer 1M-context variant** | 上下文超 200K 的模型打开 |
+| **Tier alias** | 留空 |
+| **Claude model behind this ID** | 留空 |
+| **Max effort** | 留空 |
+
+`Display name` 是唯一不受校验的字段，也是你在选择器里看到的内容。
+
+#### 常见报错
+
+| 报错 | 原因 |
+|---|---|
+| `Doesn't look like an Anthropic model` | Model ID 含第三方品牌词，或没含 Anthropic 关键词 —— 用脚本生成的别名 |
+| `Invalid: Model list` | 列表里至少有一条不合法，展开每张卡片看哪个有 ⚠ |
+| 选模型后 404 | 网关跑的是旧代码，重启 DSH |
+| 选模型后 401 | 密钥不对，检查 `inferenceGatewayApiKey` |
+| 连接测试失败 | base URL 带了 `/v1`，应该是裸地址 |
 
 ---
 
