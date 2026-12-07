@@ -2,9 +2,25 @@
 # The gateway only reads the `llm` registry; it never registers a provider of
 # its own, so existing connector plugins keep serving their routes untouched.
 #
+# The `config` block below is the whole point of shipping this patch: a bundle
+# row is how a plugin *loads*, and a config here is how it is *configured*. With
+# both present, installing the plugin is enough to serve — the user never has to
+# hand-write a profile entry, and the two values they would most likely want to
+# change are already visible in the profile where they can find them.
+#
+# `apiKey: '123456'` is a placeholder, not a secret: it exists because a coding
+# agent's configuration demands a key field even when the server would accept
+# anything. Change it before binding a non-loopback `host`; the plugin warns at
+# startup when that combination is left alone.
+#
 # `id` deliberately stays the unscoped `dsh-api-gateway`: it is the loader entry
 # id and the settings namespace. `name` is the package resolved through the
 # profile's node_modules, so only that one carries the npm scope.
 - insert:
     - id: dsh-api-gateway
       name: '@flashkong/dsh-api-gateway'
+      config:
+        enabled: true
+        host: 127.0.0.1
+        port: 8787
+        apiKey: '123456'

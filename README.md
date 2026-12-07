@@ -157,28 +157,44 @@ https://flashkong.github.io/dsh-api-gateway/index.json
 
 **如果你的目的只是装上这个插件，用方式一到三就够了，不用碰索引。**
 
-### 装完要做的两件事
+### 装完就能用，不用写配置
 
-**1. 在 profile 的 `cordis.patch.yml` 里加配置**
+插件自带默认配置，装完重启 DSH 即可：
 
-插件自带的 bundle 声明只负责把它注册进 profile，配置要自己加：
+| 项 | 默认值 |
+|---|---|
+| 端口 | `8787` |
+| 密钥 | `123456` |
+| 监听地址 | `127.0.0.1` |
+
+验证：
+
+```bash
+curl http://127.0.0.1:8787/api-gateway -H "Authorization: Bearer 123456"
+```
+
+编码代理那边填同样的密钥：
+
+```bash
+export ANTHROPIC_AUTH_TOKEN="123456"    # Claude Code
+export OPENAI_API_KEY="123456"          # Codex / OpenCode
+```
+
+### 想改端口或密钥
+
+改 profile 的 `cordis.patch.yml`，追加一段覆盖：
 
 ```yaml
 - id: dsh-api-gateway
   name: '@flashkong/dsh-api-gateway'
   config:
-    port: 8787
+    port: 9000
+    apiKey: 换成你自己的随机字符串
 ```
 
-密钥不用写，默认就是 `123456`。编码代理那边填这个即可。
-
-**2. 重启 DSH**
-
-然后验证（默认密钥是 `123456`）：
-
-```bash
-curl http://127.0.0.1:8787/api-gateway -H "Authorization: Bearer 123456"
-```
+> **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
+> 仅本机使用（`127.0.0.1`）时够用；一旦改成局域网地址，**必须**换掉，
+> 否则同网段任何人都能用你的模型额度。插件启动时会检测这个组合并告警。
 
 ### 命令行与脚本安装
 
