@@ -1,6 +1,6 @@
 # @flashkong/dsh-api-gateway
 
-把 DSH 里已登录的模型，变成任何编码代理都能用的标准 API。
+> 把 DSH 里已登录的模型，变成任何编码代理都能用的标准 API。
 
 ---
 
@@ -16,7 +16,7 @@
 DSH 里的模型  →  API 网关  →  Claude Code / Codex / OpenCode / Claude Desktop
 ```
 
-### 三个好处
+### 为什么值得用
 
 **不用再登录一次。** 网关借用的正是 DSH 里已登录的账号。你在 DSH 里能用的模型，接上网关就能用，不需要在任何代理里重新配 API Key、重新充值。
 
@@ -24,59 +24,67 @@ DSH 里的模型  →  API 网关  →  Claude Code / Codex / OpenCode / Claude 
 
 **协议齐全。** Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 三套都支持，流式输出、工具调用、多轮对话、图片输入都在。主流编码代理开箱即用。
 
-### 为什么这么设计
+### 支持的供应商
 
-**为什么跑在 DSH 里？** 因为模型凭证在 DSH 里。独立进程拿不到那些登录态，除非你把每个账号的 token 复制出来 —— 那样既麻烦又容易失效。所以网关做成 DSH 插件，DSH 开着它就活着。
+DSH 里装了哪个连接器，网关就自动支持哪个。已实测：
 
-**为什么默认只监听本机？** 这是你个人电脑上的服务，默认 `127.0.0.1` 意味着外部访问不到。要用在局域网，改监听地址前先把默认密钥换掉。
+| 供应商 | 说明 |
+|---|---|
+| **DeepSeek 官方** | DSH 内置 |
+| **Trae** | 国内版与国际版 |
+| **Qoder** | 国内版与国际版 |
+| **WorkBuddy** | 国内版与国际版 |
 
-**为什么有设置界面？** 端口、密钥这些是你自己的事，不该让你去翻配置文件。装完打开设置就能改。
+模型列表由插件实时读取，装新连接器后无需改网关配置。
+
+### 支持的编码代理
+
+| 工具 | 协议 |
+|---|---|
+| Claude Code | Anthropic |
+| Claude Desktop | Anthropic |
+| Codex | OpenAI Responses |
+| OpenCode | OpenAI Chat Completions |
+| Cline / Continue / Aider | OpenAI Chat Completions |
+| 任何 Anthropic / OpenAI SDK | 两者皆可 |
 
 ---
 
 ## 安装
 
-三种方式，任选一种。**都不需要发布到 npm。**
+两种方式，任选一种。
 
-### 方式一：本地目录（推荐）
-
-如果你已经把仓库克隆到本地：
-
-1. 打开 DSH → **插件** → **添加插件**
-2. 粘贴插件目录的完整路径，例如 `E:\Code\DSH通用接口\dsh-api-gateway`
-3. 确认安装，重启 DSH
-
-### 方式二：GitHub 仓库地址
-
-1. 打开 DSH → **插件** → **添加插件**
-2. 粘贴仓库地址，例如 `https://github.com/你的用户名/dsh-api-gateway`
-3. 确认安装，重启 DSH
-
-### 方式三：npm 包名
-
-发布到 npm 之后可用：
+### 方式一：插件市场搜索安装
 
 1. 打开 DSH → **插件** → **添加插件**
 2. 输入 `@flashkong/dsh-api-gateway`
 3. 确认安装，重启 DSH
 
-> **刚发布的版本装不上？** pnpm 默认拒绝安装 24 小时内发布的包，这是供应链安全策略。在 profile 的 `pnpm-workspace.yaml` 里加一行 `minimumReleaseAgeExclude: ['@flashkong/dsh-api-gateway@1.0.0']` 即可，只对这一个版本生效。
+### 方式二：克隆到本地安装
 
-### 装完就能用
+```bash
+git clone https://github.com/flashkong/dsh-api-gateway.git
+```
 
-插件自带默认配置，装完重启 DSH 即可：
+然后：
+
+1. 打开 DSH → **插件** → **添加插件**
+2. 粘贴克隆下来的目录完整路径，例如 `E:\Code\dsh-api-gateway`
+3. 确认安装，重启 DSH
+
+> **安装失败提示「版本太新」？** pnpm 默认拒绝安装 24 小时内发布的包，这是供应链安全策略。在 profile 的 `pnpm-workspace.yaml` 里加一行 `minimumReleaseAgeExclude: ['@flashkong/dsh-api-gateway@1.0.0']` 即可，只对这一个版本生效。
+
+---
+
+## 配置和使用
+
+插件自带默认配置，装完重启 DSH 就能用：
 
 | 项 | 默认值 |
 |---|---|
 | 端口 | `8787` |
 | 密钥 | `123456` |
 | 监听地址 | `127.0.0.1`（仅本机） |
-
-**不用写任何配置文件。**
-
----
-
-## 配置和使用
 
 ### 第一步：确认网关在跑
 
@@ -102,16 +110,14 @@ export OPENAI_API_KEY="123456"
 
 **其他工具**（Cline、Continue、Aider、任何 SDK）
 
-| 协议 | baseURL |
-|---|---|
-| Anthropic | `http://127.0.0.1:8787` |
-| OpenAI | `http://127.0.0.1:8787/v1` |
-
-密钥填 `123456`。
+| 协议 | baseURL | 密钥 |
+|---|---|---|
+| Anthropic | `http://127.0.0.1:8787` | `123456` |
+| OpenAI | `http://127.0.0.1:8787/v1` | `123456` |
 
 **Claude Desktop（桌面版）**
 
-桌面版的配置和命令行版互相独立，要用它自带的「第三方推理」窗口，并且需要先生成一份配置文件。详细步骤见 [技术文档](docs/TECHNICAL.md#claude-desktop-桌面版)。
+桌面版和命令行版配置互相独立，要用它自带的「第三方推理」窗口，并且需要先生成一份配置文件。详细步骤见 [技术文档](docs/TECHNICAL.md#claude-desktop-桌面版)。
 
 ### 第三步：选模型
 
@@ -119,9 +125,9 @@ export OPENAI_API_KEY="123456"
 
 完整列表在网关主页上能看到。同一个模型可能被多个供应商提供，用全名就能明确指定。
 
-### 想改端口或密钥
+### 改端口或密钥
 
-打开 **设置 → API 网关**，图形界面里直接改。改完点「保存」，重启 DSH 生效。
+打开 **设置 → API 网关**，图形界面里直接改。页面上能看到当前密钥，也能直接编辑。改完点「保存」，重启 DSH 生效。
 
 > **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
 > 仅本机使用时够用；一旦改成局域网地址，**必须**换掉，否则同网段任何人都能用你的模型额度。
@@ -158,27 +164,12 @@ DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
 
 ## 延伸阅读
 
-### 技术文档
-
 | 文档 | 内容 |
 |---|---|
-| [技术文档](docs/TECHNICAL.md) | 架构设计、协议映射细节、实测数据、Claude Desktop 完整配置流程 |
+| [技术文档](docs/TECHNICAL.md) | 架构设计、协议映射细节、Claude Desktop 完整配置流程 |
 | [发布指南](docs/PUBLISHING.md) | 如何发布到 npm 和插件市场 |
 | [变更日志](CHANGELOG.md) | 版本历史 |
 | [贡献指南](CONTRIBUTING.md) | 开发环境、代码风格、提交规范 |
-
-### 支持的供应商
-
-DSH 里装了哪个连接器，网关就自动支持哪个。已实测：
-
-| 供应商 | 说明 |
-|---|---|
-| **DeepSeek 官方** | DSH 内置 |
-| **Trae** | 国内版与国际版 |
-| **Qoder** | 国内版与国际版 |
-| **WorkBuddy** | 国内版与国际版 |
-
-供应商的模型列表由插件实时读取，装新连接器后无需改网关配置。
 
 ### 致谢
 
