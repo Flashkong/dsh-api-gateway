@@ -23,12 +23,17 @@ const base = flag('base', 'http://127.0.0.1:8787').replace(/\/+$/u, '')
 const key = flag('key', '123456')
 const provider = positional[0]
 
-// Ask for the alias form: Claude Desktop's gateway validator keeps a model id
-// only when it contains `claude`, `anthropic`, `sonnet`, `opus`, or `haiku`, and
-// refuses the document otherwise with "Doesn't look like an Anthropic model".
-// The gateway maps each alias back to the real model, so this is purely a naming
-// shim on the wire — nothing about which model runs changes.
-const response = await fetch(`${base}/v1/models?aliases=claude`, {
+// Claude Desktop's gateway validator keeps a model id only when it contains
+// `claude`, `anthropic`, `sonnet`, `opus`, or `haiku`, and refuses the whole
+// document otherwise with "Doesn't look like an Anthropic model". Every id this
+// gateway serves is a provider-prefixed routing name, so the list has to be
+// rewritten before the app will accept it.
+//
+// The rewrite happens here, not on the gateway: the gateway's own catalogue keeps
+// its real names, and only this document carries the alias form. The gateway
+// still has to recognise an alias on the way in — that half lives in
+// `lib/catalog.js`, because the app sends back what this file wrote.
+const response = await fetch(`${base}/v1/models`, {
   headers: { authorization: `Bearer ${key}` },
 })
 if (!response.ok) {
@@ -42,6 +47,15 @@ if (rows.length === 0) {
   process.exit(1)
 }
 
+/**
+ * The alias Claude Desktop will accept for one served model.
+ *
+ * Mirrors `ModelCatalog#aliasOf`: `/` becomes `--` and the `claude-gw-` marker
+ * keeps the result distinguishable from a real Anthropic id. Kept in step with
+ * the gateway by `scripts/test-alias.mjs`, which asserts both sides agree.
+ */
+const aliasOf = (id) => `claude-gw-${String(id).replaceAll('/', '--')}`
+
 const BRANDS = {
   deepseek: 'DeepSeek', glm: 'GLM', qwen: 'Qwen', gpt: 'GPT', claude: 'Claude',
   hy: 'HY', kimi: 'Kimi', llama: 'Llama', mistral: 'Mistral', gemini: 'Gemini',
@@ -51,16 +65,13 @@ const titleCase = (part) => BRANDS[part.toLowerCase()]
 
 const labelFor = (row) => {
   const providerName = row.owned_by.split('-').map(titleCase).join(' ')
-  // The row's `id` is the alias; the readable name comes from the model part of
-  // the alias, which still carries the real model id after the `claude-gw-`
-  // marker (`claude-gw-trae--glm-5.3` → `glm-5.3`).
-  const real = row.id.replace(/^claude-gw-/u, '').replaceAll('--', '/')
-  const modelName = real.slice(real.indexOf('/') + 1).split('-').map(titleCase).join(' ')
+  // The row carries the real id; only the emitted `name` is aliased.
+  const modelName = row.id.slice(row.id.indexOf('/') + 1).split('-').map(titleCase).join(' ')
   return `${providerName} · ${modelName}`
 }
 
 const inferenceModels = rows.map(row => {
-  const entry = { name: row.id, labelOverride: labelFor(row) }
+  const entry = { name: aliasOf(row.id), labelOverride: labelFor(row) }
   // Only advertise 1M where the provider actually accepts it; otherwise long
   // sessions ask for a window the model refuses and fail upstream.
   if (typeof row.context_window === 'number' && row.context_window > 200000) {

@@ -118,27 +118,17 @@ async function call(method, url, body) {
   return { status, text }
 }
 
-// 5. The list, in alias form, must contain only ids the client accepts.
-{
-  const { status, text } = await call('GET', '/v1/models?aliases=claude')
-  check('aliased model list answers 200', status === 200)
-  let parsed
-  try { parsed = JSON.parse(text) } catch { parsed = undefined }
-  const ids = parsed?.data?.map(row => row.id) ?? []
-  check('aliased list is non-empty', ids.length === SERVED.length, `${ids.length} rows`)
-  const rejected = ids.filter(id => !looksAnthropic(id))
-  check('every listed id passes the client validator', rejected.length === 0, rejected.join(', '))
-}
-
-// 6. The un-aliased list must keep the real names: the shim is opt-in, and a
-//    client that understands provider ids should keep seeing them.
+// 5. The list must keep the real names: the alias lives only in the Claude
+//    Desktop document, so every other client keeps seeing provider ids.
 {
   const { text } = await call('GET', '/v1/models')
   const ids = JSON.parse(text).data.map(row => row.id)
-  check('plain list keeps real ids', ids.includes('trae/glm-5.3'))
+  check('model list keeps real ids', ids.includes('trae/glm-5.3'))
+  check('model list carries no alias', !ids.some(id => id.startsWith('claude-gw-')))
 }
 
-// 7. A POST naming the alias must reach a model rather than 404.
+// 6. A POST naming the alias must reach a model rather than 404. This is the
+//    half the gateway owns: the app sends back what the generated document wrote.
 {
   const { status, text } = await call('POST', '/v1/messages', {
     model: 'claude-gw-trae--glm-5.3',
@@ -147,6 +137,26 @@ async function call(method, url, body) {
   })
   check('POST with an alias resolves the model', status === 200, `status ${status}`)
   if (status !== 200) console.log('  body:', text.slice(0, 200))
+}
+
+// 7. The generator must produce exactly the aliases the gateway decodes. The two
+//    sides spell the encoding out separately, so a change to one that misses the
+//    other would only show up as a 404 in the app.
+{
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('./claude-desktop-config.mjs', import.meta.url), 'utf8')
+  const emitted = /const aliasOf = \(id\) => `([^`]+)`/u.exec(source)?.[1]
+  check('generator declares an alias form', emitted !== undefined)
+  if (emitted !== undefined) {
+    // Rebuild the generator's expression and compare against the gateway's.
+    const generator = (id) => emitted.replace('${String(id).replaceAll(\'/\', \'--\')}', id.replaceAll('/', '--'))
+    const mismatched = SERVED.filter(entry => generator(entry.id) !== catalog.aliasOf(entry.id))
+    check(
+      'generator and gateway agree on every alias',
+      mismatched.length === 0,
+      mismatched.map(entry => `${entry.id}: ${generator(entry.id)} != ${catalog.aliasOf(entry.id)}`).join('; '),
+    )
+  }
 }
 
 process.exit(failed === 0 ? 0 : 1)
