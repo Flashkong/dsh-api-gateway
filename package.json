@@ -43,7 +43,8 @@
     "test:root": "node scripts/test-root.mjs",
     "test:race": "node scripts/test-race.mjs",
     "config:claude-desktop": "node scripts/claude-desktop-config.mjs",
-    "test:alias": "node scripts/test-alias.mjs"
+    "test:alias": "node scripts/test-alias.mjs",
+    "test:secret": "node scripts/test-secret.mjs"
   },
   "keywords": [
     "dsh-plugin",
