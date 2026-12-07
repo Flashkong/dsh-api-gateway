@@ -50,6 +50,39 @@ if (rows.length === 0) {
   process.exit(1)
 }
 
+// Some connectors keep the billing rate outside the model `name`. Doubao is
+// one: its web-route catalog carries `rate.text` but its discovery never folds
+// it into `name`, so the gateway may hand us a rate-less row. Pull that catalog
+// and append a normalized ` · x<rate>` by matching the model name, so the label
+// shows the same multiplier every other provider prints. Runs before the alias
+// is computed — labels are not validated by the client, so the suffix is safe.
+{
+  const web = String(process.env.DSH_WEB_URL ?? '').replace(/\/+$/u, '')
+  if (web !== '') {
+    try {
+      const res = await fetch(`${web}/plugins/dsh-connect-doubao/catalog`, { signal: AbortSignal.timeout(3000) })
+      if (res.ok) {
+        const catalog = await res.json()
+        const rateByName = new Map()
+        for (const model of Array.isArray(catalog?.models) ? catalog.models : []) {
+          const text = typeof model?.rate?.text === 'string' ? model.rate.text : ''
+          const match = /(?:(\d+(?:\.\d+)?)\s*x|x\s*(\d+(?:\.\d+)?))/iu.exec(text)
+          if (match !== null && typeof model.name === 'string') {
+            rateByName.set(model.name, `x${match[1] ?? match[2]}`)
+          }
+        }
+        for (const row of rows) {
+          if (row.owned_by !== 'doubao' || /\bx[\d.]+\b/iu.test(row.name ?? '')) continue
+          const rate = rateByName.get(row.name)
+          if (rate !== undefined) row.name = `${row.name} · ${rate}`
+        }
+      }
+    } catch {
+      // Rates are decoration; a failed probe leaves labels rate-less.
+    }
+  }
+}
+
 /**
  * The alias Claude Desktop will accept for one served model.
  *

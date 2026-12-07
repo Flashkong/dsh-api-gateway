@@ -2,7 +2,7 @@
   "name": "@flashkong/dsh-api-gateway",
   "displayName": "DSH API Gateway",
   "description": "Serve every registered model provider through the Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses APIs — model discovery, streaming, tool calls, and multi-turn conversations for Claude Code, Codex, and OpenCode.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Flashkong",
   "license": "MIT",
   "type": "module",
@@ -24,6 +24,7 @@
     "docs",
     "cordis.patch.yml",
     "scripts/verify.mjs",
+    "scripts/refresh-rates.mjs",
     "market-index.json",
     "README.md",
     "CHANGELOG.md",
@@ -45,7 +46,9 @@
     "config:claude-desktop": "node scripts/claude-desktop-config.mjs",
     "test:alias": "node scripts/test-alias.mjs",
     "test:secret": "node scripts/test-secret.mjs",
-    "test:models": "node scripts/test-models.mjs"
+    "test:models": "node scripts/test-models.mjs",
+    "test:readable-ids": "node scripts/test-readable-ids.mjs",
+    "refresh-rates": "node scripts/refresh-rates.mjs"
   },
   "keywords": [
     "dsh-plugin",

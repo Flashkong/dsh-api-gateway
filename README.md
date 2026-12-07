@@ -185,7 +185,7 @@ node scripts/claude-desktop-config.mjs > claude-desktop.json
 
 ### 第三步：选模型
 
-模型 id 的格式是 `供应商/模型名`，比如 `trae/glm-5.3`、`workbuddy/deepseek-v4.1-flash`。
+模型 id 的格式是 `供应商/模型名`，比如 `trae/GLM-5.3`、`workbuddy/DeepSeek-V4.1-Flash`、`doubao/豆包-2.1-Pro`、`qoder/Qwen3.8-Flash`。名字取自连接器提供的可读名称。
 
 完整列表在网关主页上能看到。同一个模型可能被多个供应商提供，用全名就能明确指定。
 

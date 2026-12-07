@@ -5,6 +5,25 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-08
+
+### 变更
+
+- **对外模型 ID 改为可读名称**。连接器注册的是不透明内部键（豆包 `5`、`person-deepseek-v4-1-flash-261017`，Qoder `qfmodel`、`qmodel_latest`），这些代号对使用者没有任何意义。现在 `/v1/models` 的 `id` 从连接器提供的 `name` 派生，例如：
+  - `doubao/5` → `doubao/豆包-2.1-Pro`
+  - `doubao/person-deepseek-v4-1-flash-261017` → `doubao/DeepSeek-V4.1-Flash`
+  - `qoder/qmodel_latest` → `qoder/Qwen4-Max`（末尾 `· x0.40` 是用量倍率，不作为名字的一部分）
+  - `qoder/qfmodel` → `qoder/Qwen3.8-Flash`
+  - 名称里空格转连字符，中文与点号保留，`person-` 前缀和 `261017` 这类日期尾巴随之消失。
+  - 同一供应商下去掉倍率后重名的（如 workbuddy 两个 `Hy4 flash`），第一个保留可读名，其余加数字后缀：`Hy4-flash`、`Hy4-flash-2`、`Hy4-flash-3`……保持可读且唯一。
+  - **旧 ID 不再接受**：`doubao/5`、`qoder/qfmodel` 等内部键不能作为 `model` 参数调用，必须使用新的可读 ID。Claude Desktop 的别名随新 ID 重新生成，需要重新导入一次配置。
+
+### 新增
+
+- **倍率显示在所有模型名里**。此前 Trae/Qoder/WorkBuddy 把倍率拼进 `name`（`GLM-5.3 · x0.78`），豆包却没有 —— 它的倍率存在连接器 catalog 路由的 `rate.text` 里（`0.65x`、`限时优惠 0.01x`），没有进 `name`。现在网关从 `DSH_WEB_URL` 读取豆包的 catalog 路由，把倍率规范化成统一的 ` · x<倍率>` 追加到模型名。因此所有显示点一致：`/v1/models` 的 `name` 与 `rate` 字段、网关主页、Claude Desktop 配置标签。`限时优惠 0.01x` / `新上线 0.80x` 统一显示成 `x0.01` / `x0.80`；无数字的促销标签（如「小额免费」）不加倍率。可读 ID 不受影响（slug 在 `·` 处截断）。倍率是运行时数据：网关启动时自动在独立进程里跑 `scripts/refresh-rates.mjs`（从连接器 live catalog 读取并带邻近端口探测，失败重试几次），生成 `model-rates.json`，网关读该文件并缓存 5 分钟。因此 `model-rates.json` 不入库（已加入 `.gitignore`），每次启动按当前倍率重建，调价后重启即自动生效，无需手动跑脚本。之所以用独立进程 + 文件，是因为网关与 DSH web 在同一进程，进程内自请求 web 路由会撞上端口晚分配和 loopback-origin 校验。Claude Desktop 配置生成器也会独立补倍率。
+
+---
+
 ## [Unreleased]
 
 ### 计划中

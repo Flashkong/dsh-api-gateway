@@ -23,6 +23,8 @@ DSH-GOD/
 logs/
 .DS_Store
 Thumbs.db
+model-rates.json
+refresh-rates.debug.log
 
 # Credentials and local secrets — never commit these
 .credentials.yaml
