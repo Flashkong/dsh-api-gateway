@@ -72,7 +72,9 @@ async function main() {
   // 1. Identity
   const status = await fetch(`${BASE}/api-gateway`, { headers })
   const statusBody = await status.json()
-  check('GET /api-gateway', status.ok && statusBody.name === '@flashkong/dsh-api-gateway', `providers=${statusBody.providers?.length ?? 0}`)
+  // The health document reports the plugin's unscoped identity: `id` is the
+  // loader entry name, which deliberately carries no npm scope.
+  check('GET /api-gateway', status.ok && statusBody.name === 'dsh-api-gateway', `providers=${statusBody.providers?.length ?? 0}`)
 
   // 2. Model discovery
   const listing = await fetch(`${BASE}/v1/models`, { headers })

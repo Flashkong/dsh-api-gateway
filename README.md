@@ -96,8 +96,9 @@ DSH 开着 → 连接器已登录 → 网关可用 → 编码代理可用
 
 任何一环断了，编码代理那边就会看到连接被拒、401、或空模型列表。这不是 bug，是这个方案的本质 —— 它把「只在 DSH 内可用」的东西变成「对外可用」，代价就是同生共死。
 
-> ⚠️ **安全提示**：网关是一个网络服务。默认只监听 `127.0.0.1`。若要局域网共用，
-> **必须**设置 `apiKey`。详见 [安全策略](SECURITY.md)。
+> ⚠️ **安全提示**：网关是一个网络服务。默认只监听 `127.0.0.1`，默认密钥是公开的 `123456`。
+> 这个组合在本机使用是安全的。若要局域网共用，**必须**把 `apiKey` 换成真正的随机密钥，
+> 否则同网段任何人都能用你的模型额度。详见 [安全策略](SECURITY.md)。
 
 ---
 
@@ -167,15 +168,16 @@ https://flashkong.github.io/dsh-api-gateway/index.json
   name: '@flashkong/dsh-api-gateway'
   config:
     port: 8787
-    apiKey: 换成你自己的密钥
 ```
+
+密钥不用写，默认就是 `123456`。编码代理那边填这个即可。
 
 **2. 重启 DSH**
 
-然后验证：
+然后验证（默认密钥是 `123456`）：
 
 ```bash
-curl http://127.0.0.1:8787/api-gateway
+curl http://127.0.0.1:8787/api-gateway -H "Authorization: Bearer 123456"
 ```
 
 ### 命令行与脚本安装
@@ -213,17 +215,35 @@ minimumReleaseAgeExclude:
 
 ## 配置
 
-在 profile 的 `cordis.patch.yml` 里加：
+**最小配置只需要端口：**
 
 ```yaml
 - id: dsh-api-gateway
   name: '@flashkong/dsh-api-gateway'
   config:
     port: 8787
-    apiKey: 换成你自己的密钥
 ```
 
-所有字段都可选。最小配置就是上面两行 —— 不写 `apiKey` 也能跑，但只建议在纯本机场景下这么做。
+密钥不用配。默认是 `123456`，编码代理那边填这个就行：
+
+```bash
+export ANTHROPIC_AUTH_TOKEN="123456"    # Claude Code
+export OPENAI_API_KEY="123456"          # Codex / OpenCode
+```
+
+> **`123456` 是占位符，不是密钥。** 它写在 README 里，任何人都知道。
+> 仅本机使用（`host: 127.0.0.1`）时够用；一旦监听非 loopback 地址，**必须**换成真正的随机密钥，
+> 否则同网段任何人都能用你的模型额度。
+
+换密钥：
+
+```yaml
+- id: dsh-api-gateway
+  name: '@flashkong/dsh-api-gateway'
+  config:
+    port: 8787
+    apiKey: 换成你自己的随机字符串
+```
 
 <details>
 <summary><b>完整配置项</b></summary>
@@ -234,7 +254,7 @@ minimumReleaseAgeExclude:
 | `host` | `127.0.0.1` | 监听地址，必须是具体 IP 字面量（不能写 `0.0.0.0`） |
 | `port` | `8787` | 监听端口；`0` 由系统分配 |
 | `portFallback` | `true` | 端口被占用时自动换空闲端口 |
-| `apiKey` | `''` | 共享密钥，请求带 `Authorization: Bearer …` 或 `x-api-key` |
+| `apiKey` | `'123456'` | 共享密钥，请求带 `Authorization: Bearer …` 或 `x-api-key`。设为 `''` 则完全不校验 |
 | `allowAnonymous` | `false` | 配了 `apiKey` 时是否仍放行无凭据请求 |
 | `exposeProviders` | `[]` | 只暴露这些供应商；空表示全部 |
 | `hideProviders` | `[]` | 排除这些供应商 |
@@ -255,7 +275,7 @@ minimumReleaseAgeExclude:
 
 ```bash
 curl http://127.0.0.1:8787/v1/models \
-  -H "Authorization: Bearer 你的密钥"
+  -H "Authorization: Bearer 123456"
 ```
 
 ```json
@@ -296,7 +316,7 @@ curl http://127.0.0.1:8787/v1/models \
 
 ```bash
 export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
-export ANTHROPIC_AUTH_TOKEN="你的密钥"
+export ANTHROPIC_AUTH_TOKEN="123456"
 
 # 用 Trae 的模型
 claude -p "看看当前目录有什么" --model "trae/deepseek-v4.1-flash"
@@ -314,7 +334,7 @@ claude -p "解释这段代码" --model "qoder/qmodel_latest"
 {
   "env": {
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:8787",
-    "ANTHROPIC_AUTH_TOKEN": "你的密钥"
+    "ANTHROPIC_AUTH_TOKEN": "123456"
   }
 }
 ```
@@ -337,7 +357,7 @@ wire_api = "responses"
 ```
 
 ```bash
-export OPENAI_API_KEY="你的密钥"
+export OPENAI_API_KEY="123456"
 codex exec "读一下 hello.txt"
 ```
 
@@ -354,7 +374,7 @@ codex exec "读一下 hello.txt"
       "name": "DSH API Gateway",
       "options": {
         "baseURL": "http://127.0.0.1:8787/v1",
-        "apiKey": "你的密钥"
+        "apiKey": "123456"
       },
       "models": {
         "trae/deepseek-v4.1-flash": { "name": "DeepSeek V4.1 Flash (Trae)" },
@@ -436,7 +456,7 @@ opencode run "重构这个函数" --model "dshgw/workbuddy/glm-5.3"
 包内自带真实调用自检：
 
 ```bash
-node scripts/verify.mjs --base http://127.0.0.1:8787 --key 你的密钥
+node scripts/verify.mjs --base http://127.0.0.1:8787 --key 123456
 ```
 
 覆盖 14 项：模型发现、三套协议的非流式与流式、工具调用、工具结果回传、图片输入、错误面。

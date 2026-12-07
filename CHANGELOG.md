@@ -57,7 +57,8 @@
 
 - Schemastery 配置 schema，全部字段可选
 - `portFallback`：端口被占用时自动换空闲端口
-- 可选 `apiKey` 鉴权，常量时间比较
+- `apiKey` 鉴权，常量时间比较；默认值 `123456` 是公开占位符，便于开箱即用
+- 启动时告警两种危险配置：密钥为空（完全不校验）、非 loopback 监听配默认密钥
 - `exposeProviders` / `hideProviders` 控制暴露范围
 - `modelNaming` 控制模型名输出格式
 
