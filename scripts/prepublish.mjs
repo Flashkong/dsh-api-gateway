@@ -73,6 +73,42 @@ const manifest = JSON.parse(read('package.json'))
   else pass('engines.dsh', manifest.engines.dsh)
 }
 
+// 2b. Browser half
+//
+// A client bundle is optional, but a *declared* one that is missing, unexported,
+// or not a loader registration fails silently in the browser: the shell lists the
+// entry, the request 404s, and the configuration page simply never appears.
+{
+  const declared = manifest.dsh?.client
+  if (declared === undefined) {
+    pass('dsh.client', 'not declared (no browser half)')
+  } else {
+    const exported = manifest.exports?.['./client']
+    if (typeof exported !== 'string') {
+      fail('exports["./client"]', 'dsh.client is declared but no ./client export exists')
+    } else if (!existsSync(join(ROOT, exported))) {
+      fail('exports["./client"]', `${exported} does not exist`)
+    } else {
+      pass('exports["./client"]', exported)
+      const source = readFileSync(join(ROOT, exported), 'utf8')
+      if (!source.includes('__ModuleLoader__.load')) {
+        fail('client registers with the module loader', 'missing __ModuleLoader__.load({ id, factory })')
+      } else pass('client registers with the module loader')
+      // The shell supplies React; a bundle that imports it directly instead of
+      // requiring it would ship a second React and break hooks.
+      if (/^\s*import\s+.*\bfrom\s+['"]react['"]/mu.test(source)) {
+        fail('client requires React from the shell', 'found a bare `import ... from "react"`')
+      } else pass('client requires React from the shell')
+    }
+    if (!Array.isArray(declared.inject) || declared.inject.length === 0) {
+      fail('dsh.client.inject', 'declared without any injected packages')
+    } else pass('dsh.client.inject', `${declared.inject.length} entries`)
+    if (declared.platform !== 'web') {
+      fail('dsh.client.platform', `expected "web", found ${JSON.stringify(declared.platform)}`)
+    } else pass('dsh.client.platform', 'web')
+  }
+}
+
 // 3. Dependencies
 {
   const deps = manifest.dependencies ?? {}

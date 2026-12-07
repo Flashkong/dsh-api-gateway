@@ -21,6 +21,16 @@
 
 ### 新增
 
+**图形化配置页**
+
+插件详情页内置配置表单，可直接修改端口、密钥、监听地址与启用开关，无需手写 YAML。表单通过 Host 提供的 `ConfigPageForm` 写入，校验、revision 冲突处理与默认值回退都由 Host 负责。
+
+浏览器端为手写模块（`lib/client.js`），不引入构建链：宿主通过 `require` 提供 React，打包只会多一份副本。
+
+**开箱即用**
+
+`cordis.patch.yml` 自带默认配置（端口 8787、密钥 `123456`、仅本机监听），安装后无需任何手工配置即可提供服务。
+
 **三套协议**
 
 - `POST /v1/messages` —— Anthropic Messages，含流式与 `count_tokens`
