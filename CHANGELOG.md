@@ -5,6 +5,16 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- **网关主页可直接导出 Claude Desktop 配置**。新增「导出 Claude Desktop 配置」模块：网关地址自动填入，用户只需输入密钥，点按钮即下载 `claude-desktop.json`，不用再找脚本文件。对应新增 `POST /export/claude-desktop` 端点：密钥在请求体里提交并与当前网关密钥校验（错误返回 401），通过后写入导出文件；网关地址取自当前配置，不落盘、不进日志。生成逻辑抽成共享模块 `lib/claude-desktop.js`。
+
+### 移除
+
+- **`scripts/` 目录不再纳入 git 跟踪、也不随 npm 包发布**（本地开发仍可保留使用）。导出功能已完全搬到网关主页，用户不再需要脚本；`config:claude-desktop` 等开发用 npm script 随之移除。此前导出脚本内置默认密钥 `123456`，一并消失。倍率刷新脚本 `refresh-rates.mjs` 也不再随包发布——网关对它做了存在性检查，缺失时优雅降级为「无倍率」，不影响核心功能。导出的文件仍会明文包含密钥（Claude Desktop 需要它连接网关），请妥善保管。
+
 ## [1.0.2] - 2026-12-08
 
 ### 变更

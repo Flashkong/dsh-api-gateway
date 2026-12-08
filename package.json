@@ -23,17 +23,13 @@
     "locale",
     "docs",
     "cordis.patch.yml",
-    "scripts/verify.mjs",
-    "scripts/refresh-rates.mjs",
     "market-index.json",
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "DISCLAIMER.md",
-    "LICENSE",
-    "scripts/prepublish.mjs",
-    "scripts/install.mjs"
+    "LICENSE"
   ],
   "scripts": {
     "verify": "node scripts/verify.mjs",
@@ -43,11 +39,11 @@
     "test:client": "node scripts/test-client.mjs",
     "test:root": "node scripts/test-root.mjs",
     "test:race": "node scripts/test-race.mjs",
-    "config:claude-desktop": "node scripts/claude-desktop-config.mjs",
     "test:alias": "node scripts/test-alias.mjs",
     "test:secret": "node scripts/test-secret.mjs",
     "test:models": "node scripts/test-models.mjs",
     "test:readable-ids": "node scripts/test-readable-ids.mjs",
+    "test:export": "node scripts/test-export.mjs",
     "refresh-rates": "node scripts/refresh-rates.mjs"
   },
   "keywords": [
