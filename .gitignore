@@ -26,9 +26,8 @@ Thumbs.db
 model-rates.json
 refresh-rates.debug.log
 
-# Development/test scripts are kept locally but never tracked or published.
-# The gateway itself has no runtime dependency on them.
-scripts/
+# Local-only development test scripts: kept on disk, never tracked or published.
+dev/
 
 # Credentials and local secrets — never commit these
 .credentials.yaml
