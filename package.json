@@ -46,6 +46,7 @@
     "test:alias": "node dev/test-alias.mjs",
     "test:secret": "node dev/test-secret.mjs",
     "test:models": "node dev/test-models.mjs",
+    "test:effort": "node dev/test-effort.mjs",
     "test:readable-ids": "node dev/test-readable-ids.mjs",
     "test:export": "node dev/test-export.mjs",
     "refresh-rates": "node scripts/refresh-rates.mjs"
