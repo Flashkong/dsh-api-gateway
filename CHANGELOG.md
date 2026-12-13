@@ -5,6 +5,19 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.4] - 2026-12-14
+
+### 兼容
+
+- **支持 DSH 0.3.0 系列**。放宽 `engines.dsh` 到 `>=0.2.0-0 <0.4.0-0`、`@deepseek-ai/dsh-llm` 到 `>=0.1.7-rc.1 <0.4.0-0`，使插件能在 DSH `0.3.0-rc.1` 上安装。逐一核对了 `listModels` / `listProviders` / `resolveModelInfo` / `stream` 四个方法及 `LlmModelInfo` / `LlmResolvedModelInfo` / `GenerateOptions` 相关字段，0.3.0-rc.1 均保持兼容；0.2.x 仍照常支持。
+
+### 变更
+
+- **`/v1/models` 同时返回真实 ID 与 `claude-gw-*` 别名**，主页模型列表和网关导出配置共用同一套列表逻辑。此前 Claude Desktop 的「Test model discovery」会报别名「not in the list」，因为发现接口只返回真实 ID。现在每个模型输出两行（真实 `provider/model` + 哈希别名），别名仍只由一处生成，三处不会算歪。
+- **`/v1/models` 移除 `context_window` / `max_output_tokens` 两个非标准字段**，输出回归贴近 OpenAI 标准（id / object / created / owned_by / name / rate）。实测这两个字段对客户端没有作用。
+- **Claude Desktop 导出配置默认开启 `supports1m`**（每个模型提供 1M 变体，按需选择），不设 `prefer1m`（不强制默认 1M），`modelDiscoveryEnabled` 保持关闭。
+- **修复 Claude Code 新版 `output_config.effort`**：Claude Code 2.1.x 改用 `output_config.effort` 传递思考强度，网关此前只读旧的 `thinking.budget_tokens`，导致 `/effort` 选择被丢弃。现在两种写法都支持，显式 effort 优先。
+
 ## [1.0.3] - 2026-12-08
 
 ### 新增
